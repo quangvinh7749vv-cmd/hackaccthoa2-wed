@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>AI Security Scan</title>
+
+<style>
+body {
+  background: black;
+  color: lime;
+  font-family: monospace;
+  text-align: center;
+  padding-top: 20px;
+  overflow: hidden;
+}
+
+video {
+  width: 320px;
+  border: 2px solid lime;
+  margin-top: 10px;
+}
+
+#log {
+  height: 150px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+#bar {
+  width: 320px;
+  height: 20px;
+  background: #111;
+  margin: 10px auto;
+}
+
+#progress {
+  height: 100%;
+  width: 0%;
+  background: lime;
+}
+
+#flash {
+  position: fixed;
+  top:0;left:0;
+  width:100%;
+  height:100%;
+  background:white;
+  opacity:0;
+}
+
+button {
+  padding: 12px 20px;
+  font-size: 16px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🔐 AI SECURITY SYSTEM</h2>
+<button onclick="start()">START SCAN</button>
+
+<video id="cam" autoplay></video>
+
+<div id="bar"><div id="progress"></div></div>
+<div id="log"></div>
+<div id="flash"></div>
+
+<script>
+let logs = [
+"📡 Connecting to server...",
+"📷 Accessing camera...",
+"🧠 Scanning face structure...",
+"📊 Calculating attractiveness...",
+"🔍 Detecting identity...",
+"⚠️ MATCH FOUND 😳"
+];
+
+function beep(){
+  let ctx = new (window.AudioContext || window.webkitAudioContext)();
+  let osc = ctx.createOscillator();
+  osc.connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + 0.1);
+}
+
+function log(text){
+  let div = document.createElement("div");
+  div.innerText = text;
+  document.getElementById("log").appendChild(div);
+}
+
+function flash(){
+  let f = document.getElementById("flash");
+  f.style.opacity = 1;
+  setTimeout(()=> f.style.opacity = 0, 100);
+}
+
+function start(){
+navigator.mediaDevices.getUserMedia({video:true})
+.then(stream=>{
+  document.getElementById("cam").srcObject = stream;
+
+  let i=0;
+  let p=0;
+
+  let run = setInterval(()=>{
+    if(i < logs.length){
+      log(logs[i]);
+      beep();
+      i++;
+    }
+
+    p += 10;
+    document.getElementById("progress").style.width = p + "%";
+
+    if(p == 50) flash();
+
+    if(p >= 100){
+      clearInterval(run);
+      setTimeout(result,1000);
+    }
+  },500);
+})
+.catch(()=>{
+  alert("❌ Camera access denied!");
+});
+}
+
+function result(){
+  document.body.innerHTML = `
+  <h1>💀 YOU HAVE BEEN TROLLED</h1>
+  <h2>😆 Không có dữ liệu nào bị gửi đi đâu hết</h2>
+  <p>📊 Kết quả: 100% dễ thương 😳</p>
+  `;
+}
+</script>
+
+</body>
+</html>
